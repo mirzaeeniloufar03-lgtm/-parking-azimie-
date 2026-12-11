@@ -1,0 +1,33 @@
+// Prisma schema for Parking Azimie
+// 100 parking spots (positions 0..99) + a ledger of completed transactions.
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model ParkingSpot {
+  id           Int      @id @default(autoincrement())
+  position     Int      @unique // 0..99
+  licensePlate String?
+  entryHour    Int?
+  updatedAt    DateTime @updatedAt
+}
+
+model Transaction {
+  id            Int      @id @default(autoincrement())
+  licensePlate  String
+  position      Int
+  entryHour     Int
+  exitHour      Int
+  durationHours Int
+  fee           Int // Rial
+  createdAt     DateTime @default(now())
+
+  @@index([licensePlate])
+}
